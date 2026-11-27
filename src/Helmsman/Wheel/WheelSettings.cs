@@ -8,6 +8,8 @@ namespace Helmsman.Wheel
         public string DevicePath = "";
         public float FallbackRangeDegrees = 900f;
         public float MaxForce = 0.7f;
+        // Force cap while the wheel is ahead of a rudder that is still turning to catch up.
+        public float LeadMaxForce = 0.2f;
         public float Stiffness = 0.03f;
         public float Damping = 0.0015f;
         public float DeadbandDegrees = 0.5f;

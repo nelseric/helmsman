@@ -65,6 +65,36 @@ namespace Helmsman.Tests
         }
 
         [Fact]
+        public void TurningFarAheadOfMovingRudder_IsOnlyLightlyResisted()
+        {
+            var settings = new WheelSettings();
+            var model = NewModel(settings);
+            model.Reset(100f, 112f);
+            // 60° ahead of a slow rudder and still turning fast: the full spring would hit the cap.
+            Assert.Equal(-settings.LeadMaxForce, model.Step(Dt, 160f, 400f, 100f, 112f, false, Cap), 3);
+            model.Reset(-100f, -112f);
+            Assert.Equal(settings.LeadMaxForce, model.Step(Dt, -160f, -400f, -100f, -112f, false, Cap), 3);
+        }
+
+        [Fact]
+        public void BeyondFullRudder_FullForce()
+        {
+            var model = NewModel();
+            model.Reset(450f, 0f);
+            // Rudder at its stop isn't coming, so the wheel is held there firmly.
+            Assert.Equal(-Cap, model.Step(Dt, 510f, 400f, 450f, 0f, false, Cap), 3);
+        }
+
+        [Fact]
+        public void TurningAgainstMovingRudder_FullForce()
+        {
+            var model = NewModel();
+            model.Reset(100f, 112f);
+            // Wheel behind the rudder and wrenched the other way: the rudder will reverse, but resisting the jerk stays firm.
+            Assert.Equal(Cap, model.Step(Dt, 40f, -400f, 100f, 112f, false, Cap), 3);
+        }
+
+        [Fact]
         public void MinForce_AppliesToStationaryWheel_AndFadesWhenMoving()
         {
             var noMin = new WheelSettings { MinForce = 0f, Damping = 0f };

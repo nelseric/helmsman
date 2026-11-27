@@ -82,10 +82,12 @@ Settings live in `BepInEx/config/helmsman.wheel.cfg`, created on first launch. B
 | Device | `DevicePath` | *(empty)* | Evdev: a device such as `/dev/input/event24`. SDL: part of the wheel's name. Empty picks the first force-feedback wheel |
 | Device | `FallbackRangeDegrees` | `900` | Wheel rotation range when the driver doesn't report one (always, with SDL). Must match the wheel's actual range |
 | Steering | `DegreesAtFullRudder` | `450` | Wheel angle from center that equals full rudder. Lower for a quicker wheel |
+| Steering | `ScaleToRudderSpeed` | `true` | On ships with a slower rudder than the Longship's (the Drakkar's is half as fast), use proportionally fewer wheel degrees for full rudder so the rudder keeps up |
 | Steering | `InvertSteering` | `false` | Swap left and right |
 | Steering | `SyncToleranceDegrees` | `15` | How close the wheel must get to the rudder before it takes over at the helm |
 | Camera | `ViewFollowsShip` | `true` | At the helm, turn the view with the ship so it keeps facing the same way relative to the deck |
 | ForceFeedback | `MaxForce` | `0.7` | Force cap, as a fraction of the wheel's peak torque |
+| ForceFeedback | `LeadMaxForce` | `0.2` | Force cap while the wheel is turned faster than the rudder can follow (it catches up on its own) |
 | ForceFeedback | `Stiffness` | `0.03` | Force per degree the wheel is away from the rudder |
 | ForceFeedback | `Damping` | `0.0015` | Resistance per °/s of turning faster than the rudder |
 | ForceFeedback | `DeadbandDegrees` | `0.5` | Position error ignored, to avoid buzzing |
@@ -105,7 +107,7 @@ Settings live in `BepInEx/config/helmsman.wheel.cfg`, created on first launch. B
 | Buttons | `ToggleReturnToCenter` | `1` | Button numbers that turn `ReturnToCenter` on or off (G29: square) |
 | Debug | `LogPath` | *(empty)* | Write a CSV of wheel, rudder target and force (~500 lines/s) to this file |
 
-**Feel:** if the wheel feels heavy, lower `Stiffness` or `MaxForce`. If it doesn't settle on the rudder, raise `MinForce` slightly. If it buzzes at rest, raise `DeadbandDegrees` or lower `MinForce`.
+**Feel:** if the wheel feels heavy, lower `Stiffness` or `MaxForce`; if it fights you only when turning quickly (slow rudders like the Drakkar's), lower `LeadMaxForce`. If it doesn't settle on the rudder, raise `MinForce` slightly. If it buzzes at rest, raise `DeadbandDegrees` or lower `MinForce`.
 
 **Button numbers** count from 0 in the order the wheel reports them, the same on both backends. To find your wheel's numbers, run the test tool's `info` mode (see [Development](#development)) and press the buttons.
 

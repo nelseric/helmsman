@@ -19,8 +19,10 @@ namespace Helmsman
         private ConfigEntry<float> _fallbackRange;
         private ConfigEntry<float> _degreesAtFullRudder;
         private ConfigEntry<bool> _invertSteering;
+        private ConfigEntry<bool> _scaleToRudderSpeed;
         private ConfigEntry<float> _syncTolerance;
         private ConfigEntry<float> _maxForce;
+        private ConfigEntry<float> _leadMaxForce;
         private ConfigEntry<float> _stiffness;
         private ConfigEntry<float> _damping;
         private ConfigEntry<float> _deadband;
@@ -65,10 +67,12 @@ namespace Helmsman
             _devicePath = Config.Bind("Device", "DevicePath", "", "Evdev: device path such as /dev/input/event24. SDL: part of the wheel's name. Empty = the first force-feedback wheel.");
             _fallbackRange = Config.Bind("Device", "FallbackRangeDegrees", 900f, "Wheel rotation range when the driver doesn't report one (always the case with SDL). Must match the range set in the wheel's driver software.");
             _degreesAtFullRudder = Config.Bind("Steering", "DegreesAtFullRudder", 450f, "Wheel angle (from center) that equals full rudder.");
+            _scaleToRudderSpeed = Config.Bind("Steering", "ScaleToRudderSpeed", true, "On ships with a slower rudder than the Longship's (the Drakkar's is half as fast), use proportionally fewer wheel degrees for full rudder, so the rudder keeps up.");
             _invertSteering = Config.Bind("Steering", "InvertSteering", false, "Swap left/right steering.");
             _viewFollowsShip = Config.Bind("Camera", "ViewFollowsShip", true, "At the helm, turn the view with the ship so it keeps facing the same way relative to the deck.");
             _syncTolerance = Config.Bind("Steering", "SyncToleranceDegrees", 15f, "When taking the helm, the wheel must come within this many degrees of the rudder before it takes over.");
             _maxForce = Config.Bind("ForceFeedback", "MaxForce", 0.7f, new ConfigDescription("Maximum force (fraction of the wheel's peak torque).", new AcceptableValueRange<float>(0f, 1f)));
+            _leadMaxForce = Config.Bind("ForceFeedback", "LeadMaxForce", 0.2f, new ConfigDescription("Force cap while you turn the wheel faster than the rudder can follow (it catches up on its own). Set to MaxForce for full resistance.", new AcceptableValueRange<float>(0f, 1f)));
             _stiffness = Config.Bind("ForceFeedback", "Stiffness", 0.03f, "Force per degree the wheel is away from the rudder.");
             _damping = Config.Bind("ForceFeedback", "Damping", 0.0015f, "Force per degree/second the wheel moves faster than the rudder.");
             _deadband = Config.Bind("ForceFeedback", "DeadbandDegrees", 0.5f, "Position error ignored by the spring, to avoid buzzing.");
@@ -107,6 +111,7 @@ namespace Helmsman
             _wheelSettings.DevicePath = _devicePath.Value;
             _wheelSettings.FallbackRangeDegrees = _fallbackRange.Value;
             _wheelSettings.MaxForce = _maxForce.Value;
+            _wheelSettings.LeadMaxForce = _leadMaxForce.Value;
             _wheelSettings.Stiffness = _stiffness.Value;
             _wheelSettings.Damping = _damping.Value;
             _wheelSettings.DeadbandDegrees = _deadband.Value;
@@ -117,6 +122,7 @@ namespace Helmsman
             _wheelSettings.LogPath = _logPath.Value;
             _helmSettings.DegreesAtFullRudder = _degreesAtFullRudder.Value;
             _helmSettings.InvertSteering = _invertSteering.Value;
+            _helmSettings.ScaleToRudderSpeed = _scaleToRudderSpeed.Value;
             _helmSettings.SyncToleranceDegrees = _syncTolerance.Value;
             _speedUpCodes = ButtonCodes.Parse(_speedUpButtons.Value);
             _speedDownCodes = ButtonCodes.Parse(_speedDownButtons.Value);
@@ -185,7 +191,7 @@ namespace Helmsman
                 _helmShip = ship;
                 _helm.Reset();
                 _wheel.ClearPresses();
-                if (!string.IsNullOrEmpty(_logPath.Value)) Logger.LogInfo($"Took the helm of {((Component)ship).name}: rudder speed {_game.RudderSpeed(ship)}");
+                if (!string.IsNullOrEmpty(_logPath.Value)) Logger.LogInfo($"Took the helm of {((Component)ship).name}: rudder speed {_game.RudderSpeed(ship)}, full rudder at {_helm.DegreesAtFullRudderFor(_game.RudderSpeed(ship))}° of wheel");
             }
 
             var input = new HelmInput

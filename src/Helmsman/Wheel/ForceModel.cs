@@ -71,6 +71,9 @@ namespace Helmsman.Wheel
             // While returning to center the rudder chases the wheel, so don't help pull a wheel that leads it home back out.
             if (returnPerDegree > 0f && Math.Sign(err) == Math.Sign(angle)) minForceScale = 0f;
             force += Math.Sign(err) * _settings.MinForce * minForceScale;
+            // Turned ahead of a rudder that is on its way: it will catch up, so hold back only lightly.
+            bool leading = tv != 0f && err * tv <= 0f && force * tv < 0f;
+            if (leading) force = Math.Max(-_settings.LeadMaxForce, Math.Min(_settings.LeadMaxForce, force));
             force += ReturnToCenter(angle, vel, returnPerDegree, returnFriction);
             return Math.Max(-cap, Math.Min(cap, force));
         }

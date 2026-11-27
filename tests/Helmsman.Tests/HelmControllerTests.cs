@@ -364,6 +364,31 @@ namespace Helmsman.Tests
         }
 
         [Fact]
+        public void ScaleToRudderSpeed_SlowRudderNeedsLessWheel()
+        {
+            var helm = new HelmController(new HelmSettings { DegreesAtFullRudder = FullDeg, ScaleToRudderSpeed = true });
+            Assert.Equal(FullDeg, helm.DegreesAtFullRudderFor(1f), 3);
+            Assert.Equal(FullDeg / 2f, helm.DegreesAtFullRudderFor(0.5f), 3);
+            // Never more wheel than configured, even on a faster rudder.
+            Assert.Equal(FullDeg, helm.DegreesAtFullRudderFor(2f), 3);
+            helm.WheelTargetFor(1f, 0f, 0.5f, out float angle, out _);
+            Assert.Equal(FullDeg / 2f, angle, 3);
+
+            // The same wheel angle asks for twice the rudder on a half-speed rudder.
+            helm.Step(Input(0f, 0f), out _, out _);
+            float rudder = 0f;
+            for (int i = 0; i < 200; i++)
+            {
+                helm.Step(Input(45f, rudder), out float x, out _);
+                rudder = ShipRudder.Apply(rudder, x, RudderSpeed, Dt);
+            }
+            Assert.Equal(0.2f, rudder, 3);
+        }
+
+        [Fact]
+        public void ScaleToRudderSpeed_OffByDefault() => Assert.Equal(FullDeg, NewHelm().DegreesAtFullRudderFor(0.5f), 3);
+
+        [Fact]
         public void ButtonCodes_ParsesListAndSkipsJunk()
         {
             Assert.Equal(new[] { 292, 290 }, ButtonCodes.Parse(" 292, 290,,abc,-1"));

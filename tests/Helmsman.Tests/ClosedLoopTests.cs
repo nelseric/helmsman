@@ -101,13 +101,24 @@ namespace Helmsman.Tests
         [InlineData(0.5f, 0.9f)]
         public void AfterLettingGoOfTurningWheel_RudderStops(float handSeconds, float handForce)
         {
+            // A wheel turned faster than the rudder is only lightly held back, so the rudder catches up after letting go, then both stop.
             var sim = new Sim(0f);
             sim.Run(handSeconds, hand: handForce);
-            sim.Run(1f);
+            sim.Run(5f);
             float settled = sim.Rudder;
             sim.Run(2f);
             Assert.True(Math.Abs(sim.Rudder - settled) * FullDeg < 1f, $"rudder drifted {(sim.Rudder - settled) * FullDeg:0.0}° after letting go");
-            Assert.True(Math.Abs(sim.Rudder) < 1f, "rudder ran to the limit");
+            Assert.True(Math.Abs(sim.WheelAngle - sim.Rudder * FullDeg) < 5f, "wheel should rest at the rudder");
+        }
+
+        [Fact]
+        public void LettingGoOfFastWheel_CoastsOnlyALittle()
+        {
+            var sim = new Sim(0f);
+            sim.Run(0.3f, hand: 0.4f);
+            float released = sim.WheelAngle;
+            sim.Run(5f);
+            Assert.True(sim.WheelAngle - released < 45f, $"wheel coasted {sim.WheelAngle - released:0}° past where it was let go");
         }
 
         [Theory]
