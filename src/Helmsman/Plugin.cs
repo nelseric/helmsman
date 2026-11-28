@@ -19,7 +19,6 @@ namespace Helmsman
         private ConfigEntry<float> _fallbackRange;
         private ConfigEntry<float> _degreesAtFullRudder;
         private ConfigEntry<bool> _invertSteering;
-        private ConfigEntry<bool> _scaleToRudderSpeed;
         private ConfigEntry<float> _syncTolerance;
         private ConfigEntry<float> _maxForce;
         private ConfigEntry<float> _leadMaxForce;
@@ -67,7 +66,6 @@ namespace Helmsman
             _devicePath = Config.Bind("Device", "DevicePath", "", "Evdev: device path such as /dev/input/event24. SDL: part of the wheel's name. Empty = the first force-feedback wheel.");
             _fallbackRange = Config.Bind("Device", "FallbackRangeDegrees", 900f, "Wheel rotation range when the driver doesn't report one (always the case with SDL). Must match the range set in the wheel's driver software.");
             _degreesAtFullRudder = Config.Bind("Steering", "DegreesAtFullRudder", 450f, "Wheel angle (from center) that equals full rudder.");
-            _scaleToRudderSpeed = Config.Bind("Steering", "ScaleToRudderSpeed", true, "On ships with a slower rudder than the Longship's (the Drakkar's is half as fast), use proportionally fewer wheel degrees for full rudder, so the rudder keeps up.");
             _invertSteering = Config.Bind("Steering", "InvertSteering", false, "Swap left/right steering.");
             _viewFollowsShip = Config.Bind("Camera", "ViewFollowsShip", true, "At the helm, turn the view with the ship so it keeps facing the same way relative to the deck.");
             _syncTolerance = Config.Bind("Steering", "SyncToleranceDegrees", 15f, "When taking the helm, the wheel must come within this many degrees of the rudder before it takes over.");
@@ -122,7 +120,6 @@ namespace Helmsman
             _wheelSettings.LogPath = _logPath.Value;
             _helmSettings.DegreesAtFullRudder = _degreesAtFullRudder.Value;
             _helmSettings.InvertSteering = _invertSteering.Value;
-            _helmSettings.ScaleToRudderSpeed = _scaleToRudderSpeed.Value;
             _helmSettings.SyncToleranceDegrees = _syncTolerance.Value;
             _speedUpCodes = ButtonCodes.Parse(_speedUpButtons.Value);
             _speedDownCodes = ButtonCodes.Parse(_speedDownButtons.Value);
@@ -191,7 +188,7 @@ namespace Helmsman
                 _helmShip = ship;
                 _helm.Reset();
                 _wheel.ClearPresses();
-                if (!string.IsNullOrEmpty(_logPath.Value)) Logger.LogInfo($"Took the helm of {((Component)ship).name}: rudder speed {_game.RudderSpeed(ship)}, full rudder at {_helm.DegreesAtFullRudderFor(_game.RudderSpeed(ship))}° of wheel");
+                if (!string.IsNullOrEmpty(_logPath.Value)) Logger.LogInfo($"Took the helm of {((Component)ship).name}: rudder speed {_game.RudderSpeed(ship)}");
             }
 
             var input = new HelmInput

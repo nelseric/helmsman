@@ -82,7 +82,6 @@ Settings live in `BepInEx/config/helmsman.wheel.cfg`, created on first launch. B
 | Device | `DevicePath` | *(empty)* | Evdev: a device such as `/dev/input/event24`. SDL: part of the wheel's name. Empty picks the first force-feedback wheel |
 | Device | `FallbackRangeDegrees` | `900` | Wheel rotation range when the driver doesn't report one (always, with SDL). Must match the wheel's actual range |
 | Steering | `DegreesAtFullRudder` | `450` | Wheel angle from center that equals full rudder. Lower for a quicker wheel |
-| Steering | `ScaleToRudderSpeed` | `true` | On ships with a slower rudder than the Longship's (the Drakkar's is half as fast), use proportionally fewer wheel degrees for full rudder so the rudder keeps up |
 | Steering | `InvertSteering` | `false` | Swap left and right |
 | Steering | `SyncToleranceDegrees` | `15` | How close the wheel must get to the rudder before it takes over at the helm |
 | Camera | `ViewFollowsShip` | `true` | At the helm, turn the view with the ship so it keeps facing the same way relative to the deck |

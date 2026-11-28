@@ -5,8 +5,6 @@ namespace Helmsman.Core
     internal sealed class HelmSettings
     {
         public float DegreesAtFullRudder = 450f;
-        // Shrink DegreesAtFullRudder on ships with slower rudders than the Longship's, so the rudder keeps up with the same wheel speed.
-        public bool ScaleToRudderSpeed;
         public bool InvertSteering;
         public float SyncToleranceDegrees = 15f;
         public bool ReturnToCenter;
@@ -49,8 +47,6 @@ namespace Helmsman.Core
         private const float GripSeconds = 0.06f;
         // Once centering has reached straight, a wheel held this far off and slower than this toward the rudder is being held.
         private const float SettleGripMaxDegreesPerSecond = 40f;
-        // The Longship's rudder speed, which DegreesAtFullRudder is tuned for.
-        private const float ReferenceRudderSpeed = 1f;
 
         private readonly HelmSettings _settings;
         private bool _synced;
@@ -64,7 +60,6 @@ namespace Helmsman.Core
         private float _slowSeconds;
         private float _lastTowardSpeed;
         private int _releaseKick;
-        private float _degrees = float.NaN;
 
         public HelmController(HelmSettings settings) => _settings = settings;
 
@@ -98,7 +93,7 @@ namespace Helmsman.Core
         // Returns the dir.x / dir.z to pass to Ship.ApplyControlls this tick.
         public void Step(in HelmInput input, out float x, out float z)
         {
-            float deg = _degrees = DegreesAtFullRudderFor(input.RudderSpeed);
+            float deg = _settings.DegreesAtFullRudder;
             float rudder = input.Rudder;
             float target = Clamp(input.WheelDegrees / deg * Sign, -1f, 1f);
             bool manualSteer = Math.Abs(input.ManualX) > 0.01f;
@@ -204,8 +199,7 @@ namespace Helmsman.Core
         {
             float speedShare = _settings.ReturnToCenterFullSpeed > 0f ? Math.Min(1f, Math.Abs(shipSpeed) / _settings.ReturnToCenterFullSpeed) : 1f;
             bool active = _settings.ReturnToCenter && _synced && !_centering && speedShare > 0f;
-            float deg = float.IsNaN(_degrees) ? _settings.DegreesAtFullRudder : _degrees;
-            perDegree = active ? _settings.ReturnToCenterForce * speedShare / deg : 0f;
+            perDegree = active ? _settings.ReturnToCenterForce * speedShare / _settings.DegreesAtFullRudder : 0f;
             // Below a third of full speed the water is too weak to turn a released wheel against its gearbox.
             friction = active ? Math.Min(1f, speedShare * 3f) : 0f;
         }
@@ -215,7 +209,7 @@ namespace Helmsman.Core
         {
             float rate = rudderInput * rudderSpeed;
             if (Math.Abs(rudder) >= 1f && Math.Sign(rate) == Math.Sign(rudder)) rate = 0f;
-            float scale = DegreesAtFullRudderFor(rudderSpeed) * Sign;
+            float scale = _settings.DegreesAtFullRudder * Sign;
             angle = rudder * scale;
             velocity = rate * scale;
         }
@@ -228,14 +222,6 @@ namespace Helmsman.Core
             bool slow = lagDeg > GripLagDegrees && towardSpeed < maxSpeed && acceleration < GripAccelerationDegreesPerSecondSquared;
             _slowSeconds = slow ? _slowSeconds + dt : 0f;
             return _slowSeconds >= GripSeconds - 1e-4f;
-        }
-
-        // Wheel degrees that equal full rudder on a ship whose rudder turns at rudderSpeed.
-        public float DegreesAtFullRudderFor(float rudderSpeed)
-        {
-            float deg = _settings.DegreesAtFullRudder;
-            if (!_settings.ScaleToRudderSpeed || rudderSpeed <= 0f) return deg;
-            return deg * Math.Min(1f, rudderSpeed / ReferenceRudderSpeed);
         }
 
         private void StartTightResync()
