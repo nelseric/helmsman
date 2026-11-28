@@ -81,7 +81,7 @@ namespace Helmsman
             _returnToCenterFullSpeed = Config.Bind("ForceFeedback", "ReturnToCenterFullSpeed", 8f, "Ship speed (m/s) at which ReturnToCenter pulls fully; it fades to nothing at a standstill.");
             _idleCenterForce = Config.Bind("ForceFeedback", "IdleCenterForce", 0.5f, new ConfigDescription("Max force holding the wheel centered when not at the helm. 0 = use IdleAutocenter instead.", new AcceptableValueRange<float>(0f, 1f)));
             _idleCenterDelay = Config.Bind("ForceFeedback", "IdleCenterDelaySeconds", 3f, "After leaving the helm, the wheel stays free this long before it is centered.");
-            _releaseKick = Config.Bind("ForceFeedback", "ReleaseKickForce", 0.4f, new ConfigDescription("Brief push felt when gripping the wheel cancels centering (0 = off).", new AcceptableValueRange<float>(0f, 1f)));
+            _releaseKick = Config.Bind("ForceFeedback", "ReleaseKickForce", 0.4f, new ConfigDescription("Brief push felt when gripping the wheel cancels centering or takes over from A/D (0 = off).", new AcceptableValueRange<float>(0f, 1f)));
             _idleAutocenter = Config.Bind("ForceFeedback", "IdleAutocenter", 0.25f, new ConfigDescription("Driver's built-in centering spring when not at the helm and IdleCenterForce is 0 (0 = limp).", new AcceptableValueRange<float>(0f, 1f)));
             _speedUpButtons = Config.Bind("Buttons", "SpeedUp", "4,2", "Comma-separated button numbers that raise sail speed (G29: right paddle = 4, circle = 2).");
             _speedDownButtons = Config.Bind("Buttons", "SpeedDown", "5,0", "Comma-separated button numbers that lower sail speed (G29: left paddle = 5, cross = 0).");

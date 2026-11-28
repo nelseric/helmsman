@@ -115,7 +115,7 @@ namespace Helmsman.Core
                 bool pulledBack = backSpeed > GrabAwayFromCenterDegreesPerSecond && input.WheelDegrees * _centerFromSide > CenteredWheelDegrees;
                 float lag = (target - rudder) * _centerFromSide * deg;
                 float rudderRate = ShipRudder.MaxStep(rudder, input.RudderSpeed, input.DeltaTime) / input.DeltaTime * deg;
-                bool heldBack = Gripped(lag, -input.WheelVelocity * Sign * _centerFromSide, Math.Min(GripSpeedFraction * rudderRate, GripMaxDegreesPerSecond), input.DeltaTime);
+                bool heldBack = Gripped(lag, GripLagDegrees, -input.WheelVelocity * Sign * _centerFromSide, Math.Min(GripSpeedFraction * rudderRate, GripMaxDegreesPerSecond), input.DeltaTime);
                 bool arrived = Math.Abs(rudder) < 0.001f;
                 if (manualSteer || pulledBack || heldBack || arrived)
                 {
@@ -150,6 +150,8 @@ namespace Helmsman.Core
             if (manualSteer)
             {
                 StartTightResync();
+                _slowSeconds = 0f;
+                _lastTowardSpeed = 0f;
             }
             else
             {
@@ -159,8 +161,8 @@ namespace Helmsman.Core
                 bool crossed = !float.IsNaN(_lastError) && Math.Sign(error) != Math.Sign(_lastError);
                 bool atRestNearby = Math.Abs(input.WheelVelocity) < WheelAtRestDegreesPerSecond && Math.Abs(error) <= (_tightResync ? TightRestDegrees : _settings.SyncToleranceDegrees);
                 bool settled = !_settleFirst || Math.Abs(input.WheelVelocity) < TightResyncMaxDegreesPerSecond;
-                // A wheel held off, or turned away, while it settles after centering is in the player's hand.
-                bool held = !_synced && _settleFirst && Gripped(Math.Abs(error), -input.WheelVelocity * Sign * Math.Sign(error), SettleGripMaxDegreesPerSecond, input.DeltaTime);
+                // A wheel held off, or turned away, while it settles after centering or keyboard steering is in the player's hand.
+                bool held = !_synced && _tightResync && Gripped(Math.Abs(error), _settleFirst ? GripLagDegrees : TightRestDegrees, -input.WheelVelocity * Sign * Math.Sign(error), SettleGripMaxDegreesPerSecond, input.DeltaTime);
                 if (held) _releaseKick = Math.Sign(error) * (int)Sign;
                 if (!_synced && (held || settled && (Math.Abs(error) <= tolerance || crossed || atRestNearby)))
                 {
@@ -214,12 +216,12 @@ namespace Helmsman.Core
             velocity = rate * scale;
         }
 
-        // True once the wheel has stayed lagDeg behind its target, slower than maxSpeed toward it and not speeding up, for GripSeconds.
-        private bool Gripped(float lagDeg, float towardSpeed, float maxSpeed, float dt)
+        // True once the wheel has stayed over minLagDeg behind its target, slower than maxSpeed toward it and not speeding up, for GripSeconds.
+        private bool Gripped(float lagDeg, float minLagDeg, float towardSpeed, float maxSpeed, float dt)
         {
             float acceleration = (towardSpeed - _lastTowardSpeed) / dt;
             _lastTowardSpeed = towardSpeed;
-            bool slow = lagDeg > GripLagDegrees && towardSpeed < maxSpeed && acceleration < GripAccelerationDegreesPerSecondSquared;
+            bool slow = lagDeg > minLagDeg && towardSpeed < maxSpeed && acceleration < GripAccelerationDegreesPerSecondSquared;
             _slowSeconds = slow ? _slowSeconds + dt : 0f;
             return _slowSeconds >= GripSeconds - 1e-4f;
         }

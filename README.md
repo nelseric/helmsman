@@ -69,7 +69,7 @@ Take a ship's helm and turn the wheel.
 | L2, R2, L3, R3 | Swing the rudder (and wheel) back to straight, once |
 | A / D | Still steer; the wheel follows |
 
-When you take the helm, the wheel is first pulled to the rudder's position and takes over once it is within `SyncToleranceDegrees`. After steering with A/D, it takes over again once it has caught up with the rudder.
+When you take the helm, the wheel is first pulled to the rudder's position and takes over once it is within `SyncToleranceDegrees`. After steering with A/D, it takes over again once it has caught up with the rudder, or right away if you are holding it.
 
 ## Configuration
 
@@ -95,7 +95,7 @@ Settings live in `BepInEx/config/helmsman.wheel.cfg`, created on first launch. B
 | ForceFeedback | `IdleCenterForce` | `0.5` | Force holding the wheel centered away from the helm; `0` uses `IdleAutocenter` instead |
 | ForceFeedback | `IdleCenterDelaySeconds` | `3` | How long after leaving the helm before the wheel recenters |
 | ForceFeedback | `IdleAutocenter` | `0.25` | The driver's own centering spring, used when `IdleCenterForce` is `0` |
-| ForceFeedback | `ReleaseKickForce` | `0.4` | Brief push felt when gripping the wheel cancels centering; `0` turns it off |
+| ForceFeedback | `ReleaseKickForce` | `0.4` | Brief push felt when gripping the wheel cancels centering or takes over from A/D; `0` turns it off |
 | ForceFeedback | `ReturnToCenter` | `false` | At the helm, pull the wheel gently toward straight while the ship moves, like water on a tiller; a released wheel drifts home |
 | ForceFeedback | `ReturnToCenterForce` | `0.1` | That pull at full rudder and full speed |
 | ForceFeedback | `ReturnToCenterFullSpeed` | `8` | Ship speed (m/s) at which the pull is full; it fades to nothing at a standstill |

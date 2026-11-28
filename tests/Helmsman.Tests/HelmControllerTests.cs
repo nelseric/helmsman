@@ -104,6 +104,32 @@ namespace Helmsman.Tests
         }
 
         [Theory]
+        [InlineData(0f)]
+        [InlineData(-30f)]
+        public void AfterKeyboard_WheelHeldInPlace_TakesOverWhereHeld(float wheelVel)
+        {
+            // The wheel was held still (or turned away) while the keyboard moved the rudder; it steers from there.
+            var helm = NewHelm();
+            helm.Step(Input(0f, 0f), out _, out _);
+            helm.Step(Input(0f, 0.2f, manualX: 1f), out _, out _);
+            float rudder = 0.2f;
+            float x = 0f;
+            for (int i = 0; i < 4 && !helm.Synced; i++) helm.Step(Input(0f, rudder, wheelVel: wheelVel), out x, out _);
+            Assert.True(helm.Synced);
+            helm.Step(Input(0f, rudder), out x, out _);
+            Assert.True(x < 0f, "rudder should head back to the held wheel");
+        }
+
+        [Fact]
+        public void AfterKeyboard_WheelFollowingRudder_IsNotGripped()
+        {
+            var helm = NewHelm();
+            helm.Step(Input(0f, 0.2f, manualX: 1f), out _, out _);
+            for (int i = 0; i < 10; i++) helm.Step(Input(20f + i * 5f, 0.2f, wheelVel: 250f), out _, out _);
+            Assert.False(helm.Synced);
+        }
+
+        [Theory]
         [InlineData(1f)]
         [InlineData(-1f)]
         public void CenterButton_StraightensOnce_ThenReturnsToWheel(float side)

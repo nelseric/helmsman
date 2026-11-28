@@ -95,6 +95,18 @@ namespace Helmsman.Tests
             Assert.True(Math.Abs(sim.WheelAngle - sim.Rudder * FullDeg) < 3f, "wheel should rest at the rudder");
         }
 
+        [Fact]
+        public void KeyboardWhileHoldingWheel_WheelSteersRightAfterRelease()
+        {
+            // Hands push against the force feedback during the keypress, then keep turning the wheel the other way.
+            var sim = new Sim(0f);
+            sim.Run(1f, keyboard: 1f, hand: -0.5f);
+            float released = sim.Rudder;
+            sim.Run(0.3f, hand: -0.5f);
+            Assert.True(sim.Helm.Synced, "the held wheel should take over");
+            Assert.True(sim.Rudder < released, "the rudder should follow the held wheel");
+        }
+
         [Theory]
         [InlineData(0.3f, 0.4f)]
         [InlineData(1f, 0.4f)]
